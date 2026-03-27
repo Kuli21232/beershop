@@ -1,0 +1,22 @@
+services:
+  beershop:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=8e10d171903f86329be25dd4a00018f778a8fdea7142f54717f7e046909506387d4646dd47ee8db4342fa8997d7435cde469d9ccde812fb978800f7711d7b172
+      - ADMIN_EMAIL=admin@beershop.ru
+      - ADMIN_PASSWORD=securePassword123!
+      - CORS_ORIGIN=http://localhost:3000
+      - NODE_ENV=production
+    volumes:
+      - db-data:/app/server/data
+      - uploads:/app/server/uploads
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  uploads:

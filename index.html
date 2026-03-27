@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeerShop — Крафтовое пиво</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@400;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<!-- Grain Overlay -->
+<div class="grain"></div>
+
+<!-- Floating Bubbles -->
+<div class="bubbles" id="bubbles"></div>
+
+<!-- Navigation -->
+<nav class="nav" id="nav">
+  <a href="#home" class="nav__logo">
+    <svg class="nav__logo-icon" viewBox="0 0 40 40" fill="none">
+      <path d="M20 4C13 4 8 9 8 16v12c0 4 3 8 7 8h10c4 0 7-4 7-8V16c0-7-5-12-12-12z" stroke="currentColor" stroke-width="2" fill="none"/>
+      <path d="M28 14c2 0 4 2 4 5s-2 5-4 5" stroke="currentColor" stroke-width="2" fill="none"/>
+      <path d="M12 18h16M12 23h16" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+    </svg>
+    <span>BEERSHOP</span>
+  </a>
+  <button class="nav__burger" id="burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav__links" id="navLinks">
+    <li><a href="#home" class="nav__link active">Главная</a></li>
+    <li><a href="#catalog" class="nav__link">Каталог</a></li>
+    <li><a href="#gallery" class="nav__link">Галерея</a></li>
+    <li><a href="#stores" class="nav__link">Магазины</a></li>
+  </ul>
+</nav>
+
+<!-- ==================== HOME PAGE ==================== -->
+<section class="page page--home active" id="page-home">
+  <!-- Hero Banner (compact) -->
+  <div class="hero-banner">
+    <div class="hero-banner__bg"></div>
+    <div class="container hero-banner__inner">
+      <div class="hero-banner__text">
+        <p class="hero-banner__tag" id="cfg-site-tagline">Сеть магазинов разливного пива</p>
+        <h1 class="hero-banner__title"><span id="cfg-hero-title">Живое пиво</span><br><span id="cfg-hero-title-accent">в Таганроге</span></h1>
+        <p class="hero-banner__desc" id="cfg-hero-description">Собственная пивоварня, 200+ сортов разливного пива. 28 магазинов в Ростовской области.</p>
+        <div class="hero-banner__actions">
+          <a href="#catalog" class="btn btn--primary">Смотреть каталог</a>
+          <a href="#stores" class="btn btn--ghost">Адреса магазинов</a>
+        </div>
+      </div>
+      <div class="hero-banner__stats">
+        <div class="hero-stat">
+          <span class="hero-stat__num" id="cfg-hero-stat1-num">200+</span>
+          <span class="hero-stat__label" id="cfg-hero-stat1-label">сортов пива</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat__num" id="cfg-hero-stat2-num">28</span>
+          <span class="hero-stat__label" id="cfg-hero-stat2-label">магазинов</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat__num" id="cfg-hero-stat3-num">8</span>
+          <span class="hero-stat__label" id="cfg-hero-stat3-label">лет работы</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Our Beer (main section) -->
+  <div class="section section--products-home">
+    <div class="container">
+      <div class="section__header reveal">
+        <h2 class="section__title">Наше пиво</h2>
+        <p class="section__subtitle">Собственное производство BeerShop Таганрог</p>
+      </div>
+      <div class="products-row" id="popularProducts"></div>
+      <div class="section__cta reveal">
+        <a href="#catalog" class="btn btn--primary">Весь каталог</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advantages strip -->
+  <div class="advantages">
+    <div class="container">
+      <div class="advantages__grid">
+        <div class="advantage reveal">
+          <div class="advantage__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8 2 4 6 4 12v6c0 2 2 4 4 4h8c2 0 4-2 4-4v-6c0-6-4-10-8-10z"/><path d="M8 14h8M8 18h8" opacity="0.5"/></svg>
+          </div>
+          <h4 class="advantage__title" id="cfg-adv1-title">Живое пиво</h4>
+          <p class="advantage__desc" id="cfg-adv1-desc">Без консервантов и пастеризации. Срок годности — 21 день.</p>
+        </div>
+        <div class="advantage reveal">
+          <div class="advantage__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <h4 class="advantage__title" id="cfg-adv2-title">Свежая варка</h4>
+          <p class="advantage__desc" id="cfg-adv2-desc">Пиво поступает в магазины напрямую с пивоварни каждую неделю.</p>
+        </div>
+        <div class="advantage reveal">
+          <div class="advantage__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <h4 class="advantage__title" id="cfg-adv3-title">28 магазинов</h4>
+          <p class="advantage__desc" id="cfg-adv3-desc">Таганрог, Неклиновский район, Матвеев Курган.</p>
+        </div>
+        <div class="advantage reveal">
+          <div class="advantage__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <h4 class="advantage__title" id="cfg-adv4-title">Качество</h4>
+          <p class="advantage__desc" id="cfg-adv4-desc">Используем только отборный солод и хмель немецких производителей.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stores preview -->
+  <div class="section section--stores-preview">
+    <div class="container">
+      <div class="section__header reveal">
+        <h2 class="section__title">Наши магазины</h2>
+        <p class="section__subtitle">Найдите ближайший BeerShop</p>
+      </div>
+      <div class="stores-preview-grid" id="homeStoresPreview"></div>
+      <div class="section__cta reveal">
+        <a href="#stores" class="btn btn--primary">Все магазины и карта</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CATALOG PAGE ==================== -->
+<section class="page page--catalog" id="page-catalog">
+  <div class="page__hero">
+    <h1 class="page__hero-title reveal">Каталог</h1>
+    <p class="page__hero-desc reveal">Откройте для себя уникальные сорта крафтового пива</p>
+  </div>
+  <div class="container">
+    <div class="catalog">
+      <aside class="catalog__filters reveal">
+        <h3 class="filters__title">Фильтры</h3>
+        <div class="filter-group">
+          <h4 class="filter-group__title">Тип</h4>
+          <label class="filter-check"><input type="checkbox" value="all" checked><span>Все</span></label>
+          <label class="filter-check"><input type="checkbox" value="filtered"><span>Фильтрованное</span></label>
+          <label class="filter-check"><input type="checkbox" value="unfiltered"><span>Нефильтрованное</span></label>
+          <label class="filter-check"><input type="checkbox" value="dark"><span>Тёмное</span></label>
+          <label class="filter-check"><input type="checkbox" value="white"><span>Белое</span></label>
+          <label class="filter-check"><input type="checkbox" value="wheat"><span>Пшеничное</span></label>
+        </div>
+        <div class="filter-group">
+          <h4 class="filter-group__title">Крепость</h4>
+          <label class="filter-check"><input type="radio" name="abv" value="all" checked><span>Любая</span></label>
+          <label class="filter-check"><input type="radio" name="abv" value="light"><span>До 5%</span></label>
+          <label class="filter-check"><input type="radio" name="abv" value="medium"><span>5-7%</span></label>
+          <label class="filter-check"><input type="radio" name="abv" value="strong"><span>Выше 7%</span></label>
+        </div>
+        <div class="filter-group">
+          <h4 class="filter-group__title">Сортировка</h4>
+          <select class="filter-select" id="sortSelect">
+            <option value="popular">По популярности</option>
+            <option value="rating">По рейтингу</option>
+            <option value="price-asc">Цена: дешевле</option>
+            <option value="price-desc">Цена: дороже</option>
+            <option value="name">По названию</option>
+          </select>
+        </div>
+      </aside>
+      <div class="catalog__grid" id="catalogGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PRODUCT DETAIL PAGE ==================== -->
+<section class="page page--product" id="page-product">
+  <div class="container">
+    <button class="back-btn" onclick="navigateTo('catalog')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Назад в каталог
+    </button>
+    <div class="product-detail" id="productDetail"></div>
+    <div class="product-reviews" id="productReviews"></div>
+  </div>
+</section>
+
+<!-- ==================== GALLERY PAGE ==================== -->
+<section class="page page--gallery" id="page-gallery">
+  <div class="page__hero">
+    <h1 class="page__hero-title reveal">Галерея</h1>
+    <p class="page__hero-desc reveal">Атмосфера наших магазинов и мероприятий</p>
+  </div>
+  <div class="container">
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+</section>
+
+<!-- ==================== STORES PAGE ==================== -->
+<section class="page page--stores" id="page-stores">
+  <div class="page__hero">
+    <h1 class="page__hero-title reveal">Магазины</h1>
+    <p class="page__hero-desc reveal">Найдите ближайший BeerShop в Ростовской области</p>
+  </div>
+  <div class="container">
+    <div class="stores-map">
+      <div id="storesMap" class="stores-map__container" style="height:520px;width:100%"></div>
+    </div>
+    <div id="storesGrid"></div>
+  </div>
+</section>
+
+<!-- ==================== ADMIN PAGE ==================== -->
+<section class="page page--admin" id="page-admin">
+  <div class="container">
+    <!-- Login Gate -->
+    <div class="admin-login" id="adminLogin">
+      <div class="admin-login__card">
+        <h2>Панель администратора</h2>
+        <p>Введите email и пароль для доступа</p>
+        <form id="adminLoginForm">
+          <input type="email" class="admin-input" id="adminEmail" placeholder="Email" autocomplete="email">
+          <input type="password" class="admin-input" id="adminPassword" placeholder="Пароль" autocomplete="current-password">
+          <p id="adminLoginError" style="color:#e74c3c;font-size:0.85rem;display:none;margin:0 0 8px;"></p>
+          <button type="submit" class="btn btn--primary btn--full">Войти</button>
+        </form>
+      </div>
+    </div>
+    <!-- Admin Dashboard -->
+    <div class="admin-dashboard" id="adminDashboard" style="display:none;">
+      <div class="admin-header">
+        <h1>Панель управления</h1>
+        <button class="btn btn--ghost" onclick="logoutAdmin()">Выйти</button>
+      </div>
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="products">Товары</button>
+        <button class="admin-tab" data-tab="gallery">Галерея</button>
+        <button class="admin-tab" data-tab="stores">Магазины</button>
+        <button class="admin-tab" data-tab="analytics">Аналитика</button>
+      </div>
+      <!-- Products Tab -->
+      <div class="admin-content" id="tab-products">
+        <div class="admin-toolbar">
+          <h3>Управление товарами</h3>
+          <button class="btn btn--primary" onclick="openProductModal()">+ Добавить товар</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="adminProductsTable">
+            <thead>
+              <tr><th>Название</th><th>Тип</th><th>ABV</th><th>Плотность</th><th>Цена</th><th>Рейтинг</th><th>Действия</th></tr>
+            </thead>
+            <tbody id="adminProductsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Gallery Tab -->
+      <div class="admin-content" id="tab-gallery" style="display:none;">
+        <div class="admin-toolbar">
+          <h3>Управление галереей</h3>
+          <button class="btn btn--primary" onclick="openGalleryModal()">+ Добавить фото</button>
+        </div>
+        <div class="admin-gallery-grid" id="adminGalleryGrid"></div>
+      </div>
+      <!-- Stores Tab -->
+      <div class="admin-content" id="tab-stores" style="display:none;">
+        <div class="admin-toolbar">
+          <h3>Управление магазинами</h3>
+          <button class="btn btn--primary" onclick="openStoreModal()">+ Добавить магазин</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="adminStoresTable">
+            <thead>
+              <tr><th>Название</th><th>Адрес</th><th>Телефон</th><th>Режим работы</th><th>Координаты</th><th>Действия</th></tr>
+            </thead>
+            <tbody id="adminStoresBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Analytics Tab -->
+      <div class="admin-content" id="tab-analytics" style="display:none;">
+        <div class="analytics-summary" id="analyticsSummary"></div>
+        <div class="analytics-row">
+          <div class="analytics-section">
+            <h3>Топ-5 по просмотрам</h3>
+            <table class="admin-table" id="topViewedTable">
+              <thead><tr><th>Название</th><th>Тип</th><th>Просмотры</th><th>Рейтинг</th></tr></thead>
+              <tbody id="topViewedBody"></tbody>
+            </table>
+          </div>
+          <div class="analytics-section">
+            <h3>Топ-5 по рейтингу</h3>
+            <table class="admin-table" id="topRatedTable">
+              <thead><tr><th>Название</th><th>Тип</th><th>Рейтинг</th><th>Отзывов</th></tr></thead>
+              <tbody id="topRatedBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="analytics-row">
+          <div class="analytics-section">
+            <h3>Просмотры за 30 дней</h3>
+            <div class="chart" id="viewsChart"></div>
+          </div>
+          <div class="analytics-section">
+            <h3>Отзывы за 30 дней</h3>
+            <div class="chart" id="reviewsChart"></div>
+          </div>
+        </div>
+        <div class="analytics-section">
+          <h3>Распределение по типам</h3>
+          <div class="chart chart--types" id="typesChart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== LIGHTBOX ==================== -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox__close" onclick="closeLightbox()">&times;</button>
+  <button class="lightbox__prev" onclick="lightboxNav(-1)">&#8249;</button>
+  <button class="lightbox__next" onclick="lightboxNav(1)">&#8250;</button>
+  <div class="lightbox__img-wrap">
+    <div class="lightbox__img" id="lightboxImg"></div>
+  </div>
+  <p class="lightbox__caption" id="lightboxCaption"></p>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="productModal">
+    <div class="modal__header">
+      <h3 id="productModalTitle">Добавить товар</h3>
+      <button class="modal__close" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="productForm" class="modal__form">
+      <input type="hidden" id="productId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Название</label>
+          <input type="text" class="admin-input" id="pName" required>
+        </div>
+        <div class="form-group">
+          <label>Пивоварня</label>
+          <input type="text" class="admin-input" id="pBrewery" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Тип</label>
+          <select class="admin-input" id="pType">
+            <option value="filtered">Фильтрованное</option>
+            <option value="unfiltered">Нефильтрованное</option>
+            <option value="dark">Тёмное</option>
+            <option value="white">Белое</option>
+            <option value="wheat">Пшеничное</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ABV (%)</label>
+          <input type="number" class="admin-input" id="pAbv" step="0.1" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>IBU</label>
+          <input type="number" class="admin-input" id="pIbu">
+        </div>
+        <div class="form-group">
+          <label>Цена (₽)</label>
+          <input type="number" class="admin-input" id="pPrice" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Плотность</label>
+          <input type="text" class="admin-input" id="pDensity" placeholder="12%">
+        </div>
+        <div class="form-group">
+          <label>Срок годности</label>
+          <input type="text" class="admin-input" id="pShelfLife" placeholder="21 сутки">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Описание</label>
+        <textarea class="admin-input" id="pDesc" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Цвет карточки (градиент)</label>
+        <div class="color-pickers">
+          <input type="color" id="pColor1" value="#2d1f0e">
+          <input type="color" id="pColor2" value="#4a3520">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Изображение товара</label>
+        <input type="file" class="admin-input" id="pImage" accept="image/jpeg,image/png,image/webp">
+        <div id="pFilterSection" style="display:none;margin-top:12px;">
+          <canvas id="pPreviewCanvas" style="width:100%;max-height:200px;border-radius:8px;display:block;"></canvas>
+          <label style="margin-top:12px;display:block;">Фильтр</label>
+          <div id="pFilterStrip" class="filter-strip"></div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn--primary btn--full">Сохранить</button>
+    </form>
+  </div>
+  <div class="modal" id="storeModal" style="display:none;">
+    <div class="modal__header">
+      <h3 id="storeModalTitle">Добавить магазин</h3>
+      <button class="modal__close" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="storeForm" class="modal__form" enctype="multipart/form-data">
+      <input type="hidden" id="storeId">
+      <div class="form-group">
+        <label>Фото магазина</label>
+        <input type="file" class="admin-input" id="sImage" accept="image/*">
+        <div id="sImagePreview" style="margin-top:8px;"></div>
+      </div>
+      <div class="form-group">
+        <label>Название</label>
+        <input type="text" class="admin-input" id="sName" placeholder="BeerShop на ..." required>
+      </div>
+      <div class="form-group">
+        <label>Адрес</label>
+        <input type="text" class="admin-input" id="sAddress" placeholder="ул. Пушкина, 10" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Город</label>
+          <input type="text" class="admin-input" id="sCity" value="Таганрог" required>
+        </div>
+        <div class="form-group">
+          <label>Телефон</label>
+          <input type="text" class="admin-input" id="sPhone" placeholder="+7 (XXX) XXX-XX-XX">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Режим работы</label>
+        <input type="text" class="admin-input" id="sHours" placeholder="Пн-Вс: 9:00 — 23:00">
+      </div>
+      <div class="form-group">
+        <label>Ориентир / Метро</label>
+        <input type="text" class="admin-input" id="sMetro" placeholder="ТЦ «Мармелад»">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Широта (lat)</label>
+          <input type="number" class="admin-input" id="sLat" step="0.0001" placeholder="47.2362">
+        </div>
+        <div class="form-group">
+          <label>Долгота (lng)</label>
+          <input type="number" class="admin-input" id="sLng" step="0.0001" placeholder="38.8969">
+        </div>
+      </div>
+      <p class="form-hint" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:16px;">Координаты можно узнать, кликнув правой кнопкой мыши на Яндекс Картах</p>
+      <button type="submit" class="btn btn--primary btn--full">Сохранить</button>
+    </form>
+  </div>
+  <div class="modal" id="galleryModal" style="display:none;">
+    <div class="modal__header">
+      <h3>Добавить фото</h3>
+      <button class="modal__close" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="galleryForm" class="modal__form" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>Фотография</label>
+        <input type="file" class="admin-input" id="gImage" accept="image/jpeg,image/png,image/webp">
+        <div id="gFilterSection" style="display:none;margin-top:12px;">
+          <canvas id="gPreviewCanvas" style="width:100%;max-height:200px;border-radius:8px;display:block;"></canvas>
+          <label style="margin-top:12px;display:block;">Фильтр</label>
+          <div id="gFilterStrip" class="filter-strip"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Название</label>
+        <input type="text" class="admin-input" id="gTitle" required>
+      </div>
+      <div class="form-group">
+        <label>Категория</label>
+        <select class="admin-input" id="gCategory">
+          <option value="store">Магазин</option>
+          <option value="event">Мероприятие</option>
+          <option value="product">Продукция</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Цвета фона (если без фото)</label>
+        <div class="color-pickers">
+          <input type="color" id="gColor1" value="#2d1f0e">
+          <input type="color" id="gColor2" value="#d4a018">
+        </div>
+      </div>
+      <button type="submit" class="btn btn--primary btn--full">Добавить</button>
+    </form>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer" id="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a href="#home" class="nav__logo">
+          <svg class="nav__logo-icon" viewBox="0 0 40 40" fill="none">
+            <path d="M20 4C13 4 8 9 8 16v12c0 4 3 8 7 8h10c4 0 7-4 7-8V16c0-7-5-12-12-12z" stroke="currentColor" stroke-width="2" fill="none"/>
+            <path d="M28 14c2 0 4 2 4 5s-2 5-4 5" stroke="currentColor" stroke-width="2" fill="none"/>
+          </svg>
+          <span>BEERSHOP</span>
+        </a>
+        <p>Крафтовое пиво со всего мира. Откройте для себя новые вкусы.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Навигация</h4>
+        <a href="#home">Главная</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#gallery">Галерея</a>
+        <a href="#stores">Магазины</a>
+      </div>
+      <div class="footer__col">
+        <h4>Контакты</h4>
+        <a href="tel:+78001234567" id="cfg-footer-phone">8 (800) 123-45-67</a>
+        <a href="mailto:info@beershop.ru" id="cfg-footer-email">info@beershop.ru</a>
+        <p id="cfg-footer-address">г. Таганрог</p>
+      </div>
+      <div class="footer__col">
+        <h4>Соцсети</h4>
+        <div class="footer__socials">
+          <a href="#" class="social-link" aria-label="Telegram" id="cfg-social-tg">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+          </a>
+          <a href="#" class="social-link" aria-label="VK" id="cfg-social-vk">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm5.07 14.04h-1.52c-.58 0-.76-.46-1.8-1.5-.9-.87-1.3-.99-1.52-.99-.3 0-.39.09-.39.51v1.37c0 .37-.12.59-1.08.59-1.59 0-3.37-.97-4.61-2.77C4.66 10.97 4.2 9.08 4.2 8.69c0-.22.09-.42.51-.42h1.52c.38 0 .53.17.68.58.74 2.17 1.99 4.07 2.5 4.07.19 0 .28-.09.28-.58V10.6c-.06-.97-.57-1.05-.57-1.4 0-.17.14-.34.37-.34h2.39c.32 0 .44.17.44.55v2.95c0 .32.14.44.23.44.19 0 .36-.12.72-.48 1.12-1.25 1.91-3.18 1.91-3.18.1-.22.28-.42.66-.42h1.52c.46 0 .56.24.46.55-.19.87-2.04 3.49-2.04 3.49-.16.26-.22.38 0 .68.16.22.68.68 1.03 1.09.65.75 1.15 1.38 1.28 1.81.14.43-.07.66-.51.66z"/></svg>
+          </a>
+          <a href="#" class="social-link" aria-label="Instagram" id="cfg-social-ig">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>&copy; 2024 BeerShop. Все права защищены.</p>
+      <p class="footer__age" id="cfg-footer-text">18+ Чрезмерное употребление алкоголя вредит вашему здоровью</p>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

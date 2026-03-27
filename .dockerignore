@@ -1,0 +1,7 @@
+node_modules
+server/node_modules
+server/beershop.db
+server/data/
+server/uploads/
+server/.env
+.git
